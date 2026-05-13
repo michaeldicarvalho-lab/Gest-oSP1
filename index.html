@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SSP36">
+<link rel="manifest" href="manifest.json">
+<title>SSP36 · Gestão à Vista</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+
+<style>
+/* ═══════════════════════════════════════
+   TOKENS & RESET
+═══════════════════════════════════════ */
+:root {
+  --bg:        #0f172a;
+  --bg2:       #1e293b;
+  --bg3:       #334155;
+  --surface:   #1e293b;
+  --surface2:  #263145;
+  --border:    rgba(148,163,184,0.12);
+  --border2:   rgba(148,163,184,0.22);
+
+  --text:      #f1f5f9;
+  --text2:     #94a3b8;
+  --text3:     #64748b;
+
+  --accent:    #38bdf8;
+  --accent2:   #0ea5e9;
+  --accent-bg: rgba(56,189,248,0.08);
+
+  --green:     #4ade80;
+  --green-bg:  rgba(74,222,128,0.08);
+  --amber:     #fbbf24;
+  --amber-bg:  rgba(251,191,36,0.08);
+  --red:       #f87171;
+  --red-bg:    rgba(248,113,113,0.08);
+  --purple:    #a78bfa;
+  --purple-bg: rgba(167,139,250,0.08);
+
+  --sidebar-w: 240px;
+  --header-h:  56px;
+  --radius:    10px;
+  --radius-sm: 6px;
+  --font:      'DM Sans', system-ui, sans-serif;
+  --font-mono: 'Space Mono', monospace;
+
+  --transition: 0.2s cubic-bezier(0.4,0,0.2,1);
+}
+
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { height:100%; -webkit-tap-highlight-color:transparent; }
+body {
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font);
+  font-size:14px;
+  line-height:1.5;
+  height:100%;
+  overflow:hidden;
+}
+
+/* ═══════════════════════════════════════
+   SCROLLBAR
+═══════════════════════════════════════ */
+::-webkit-scrollbar { width:4px; height:4px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--bg3); border-radius:99px; }
+
+/* ═══════════════════════════════════════
+   LAYOUT SHELL
+═══════════════════════════════════════ */
+.app {
+  display:grid;
+  grid-template-columns: var(--sidebar-w) 1fr;
+  grid-template-rows: var(--header-h) 1fr;
+  grid-template-areas: "header header" "sidebar main";
+  height:100vh;
+  width:100vw;
+}
+
+/* ═══════════════════════════════════════
+   HEADER
+═══════════════════════════════════════ */
+.header {
+  grid-area: header;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  gap: 16px;
+  z-index: 100;
+  position: relative;
+}
+
+.header-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.logo-mark {
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(135deg, var(--accent2), var(--purple));
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.5px;
+  flex-shrink:0;
+}
+.logo-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+.logo-title {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.3px;
+}
+.logo-sub {
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.header-center {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.page-breadcrumb {
+  font-size: 13px;
+  color: var(--text2);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.breadcrumb-sep { color: var(--text3); }
+.breadcrumb-current {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.conn-pill {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 4px 10px;
+  font-size: 11px;
+  color: var(--text2);
+  white-space: nowrap;
+}
+.conn-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text3);
+  flex-shrink: 0;
+}
+.conn-dot.online { background: var(--green); animation: pulse 2s infinite; }
+.conn-dot.syncing { background: var(--amber); animation: pulse 0.8s infinite; }
+.conn-dot.offline { background: var(--red); }
+
+@keyframes pulse {
+  0%,100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.btn-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text2);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  transition: all var(--transition);
+}
+.btn-icon:hover { background: var(--surface); color: var(--text); border-color: var(--border2); }
+
+.menu-toggle { display: none; }
+
+/* ═══════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════ */
+.sidebar {
+  grid-area: sidebar;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  z-index: 50;
+  transition: transform var(--transition);
+}
+
+.sidebar-section {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-section:last-child { border-bottom: none; flex: 1; }
+
+.sidebar-label {
+  padding: 4px 16px 6px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text3);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  margin: 1px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--text2);
+  font-size: 13px;
+  font-weight: 400;
+  transition: all var(--transition);
+  position: relative;
+  text-decoration: none;
+  user-select: none;
+}
+.nav-item:hover { background: var(--surface); color: var(--text); }
+.nav-item.active {
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-weight: 500;
+}
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 20%;
+  bottom: 20%;
+  width: 2px;
+  background: var(--accent);
+  border-radius: 0 2px 2px 0;
+  margin-left: -8px;
+}
+
+.nav-icon {
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 15px;
+}
+
+.nav-badge {
+  margin-left: auto;
+  background: var(--red-bg);
+  color: var(--red);
+  border-radius: 99px;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 600;
+  min-width: 18px;
+  text-align: center;
+}
+.nav-badge.green { background: var(--green-bg); color: var(--green); }
+.nav-badge.amber { background: var(--amber-bg); color: var(--amber); }
+
+.sidebar-footer {
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.version-info {
+  font-size: 10px;
+  color: var(--text3);
+  font-family: var(--font-mono);
+}
+
+.install-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--accent-bg);
+  border: 1px solid rgba(56,189,248,0.2);
+  border-radius: var(--radius-sm);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition);
+  font-family: var(--font);
+}
+.install-btn:hover { background: rgba(56,189,248,0.14); }
+.install-btn.hidden { display: none; }
+
+/* ═══════════════════════════════════════
+   MAIN CONTENT
+═══════════════════════════════════════ */
+.main {
+  grid-area: main;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ═══════════════════════════════════════
+   MODULE FRAME (iframe-based routing)
+═══════════════════════════════════════ */
+.module-frame {
+  display: none;
+  flex: 1;
+  overflow: hidden;
+  flex-direction: column;
+}
+.module-frame.active { display: flex; }
+
+.module-iframe {
+  flex: 1;
+  border: none;
+  width: 100%;
+  height: 100%;
+}
+
+/* ═══════════════════════════════════════
+   HOME DASHBOARD
+═══════════════════════════════════════ */
+.home-view {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+}
+
+.home-greeting {
+  margin-bottom: 28px;
+}
+.greeting-time {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.greeting-title {
+  font-size: 22px;
+  font-weight: 300;
+  color: var(--text);
+  letter-spacing: -0.3px;
+}
+.greeting-title strong { font-weight: 600; color: var(--accent); }
+
+.modules-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.module-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 16px;
+  cursor: pointer;
+  transition: all var(--transition);
+  position: relative;
+  overflow: hidden;
+  text-decoration: none;
+  display: block;
+  user-select: none;
+}
+.module-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--card-accent, var(--accent));
+  border-radius: var(--radius) var(--radius) 0 0;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease;
+}
+.module-card:hover { border-color: var(--border2); background: var(--surface2); }
+.module-card:hover::before { transform: scaleX(1); }
+
+.module-card-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: var(--icon-bg, var(--accent-bg));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+.module-card-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.module-card-desc {
+  font-size: 11px;
+  color: var(--text3);
+  line-height: 1.4;
+}
+.module-card-status {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.status-dot { width: 5px; height: 5px; border-radius: 50%; }
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.stat-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text3);
+  margin-bottom: 6px;
+}
+.stat-value {
+  font-size: 26px;
+  font-weight: 300;
+  font-family: var(--font-mono);
+  color: var(--text);
+  line-height: 1;
+}
+.stat-value span { font-size: 13px; color: var(--text3); margin-left: 2px; }
+.stat-trend {
+  font-size: 11px;
+  margin-top: 4px;
+  color: var(--text3);
+}
+.trend-up { color: var(--green); }
+.trend-down { color: var(--red); }
+
+.activity-section { margin-top: 8px; }
+.section-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text3);
+  margin-bottom: 10px;
+}
+.activity-list { display: flex; flex-direction: column; gap: 2px; }
+.activity-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  transition: background var(--transition);
+}
+.activity-item:hover { background: var(--surface); }
+.activity-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.activity-text { flex: 1; font-size: 12px; color: var(--text2); }
+.activity-time { font-size: 11px; color: var(--text3); font-family: var(--font-mono); }
+
+/* ═══════════════════════════════════════
+   TOASTER
+═══════════════════════════════════════ */
+.toaster {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+.toast {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--text);
+  max-width: 280px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: slideIn 0.25s ease;
+  pointer-events: all;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+.toast.success { border-color: rgba(74,222,128,0.3); }
+.toast.error { border-color: rgba(248,113,113,0.3); }
+@keyframes slideIn { from { transform: translateX(110%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes slideOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(110%); opacity: 0; } }
+
+/* ═══════════════════════════════════════
+   OVERLAY (mobile sidebar)
+═══════════════════════════════════════ */
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 40;
+  backdrop-filter: blur(2px);
+}
+
+/* ═══════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════ */
+@media (max-width: 768px) {
+  .app {
+    grid-template-columns: 1fr;
+    grid-template-areas: "header" "main";
+  }
+  .sidebar {
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    width: var(--sidebar-w);
+    transform: translateX(-100%);
+    z-index: 200;
+  }
+  .sidebar.open { transform: translateX(0); }
+  .overlay.open { display: block; }
+  .menu-toggle { display: flex; }
+  .logo-text { display: none; }
+}
+
+/* ═══════════════════════════════════════
+   LOADING SCREEN
+═══════════════════════════════════════ */
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 16px;
+  z-index: 9000;
+  transition: opacity 0.4s ease;
+}
+.loading-screen.hidden { opacity: 0; pointer-events: none; }
+.loading-logo { font-family: var(--font-mono); font-size: 28px; font-weight: 700; color: var(--accent); letter-spacing: -1px; }
+.loading-bar { width: 140px; height: 2px; background: var(--bg3); border-radius: 1px; overflow: hidden; }
+.loading-progress { height: 100%; background: var(--accent); border-radius: 1px; animation: load 1.2s ease forwards; }
+@keyframes load { from { width: 0 } to { width: 100% } }
+.loading-text { font-size: 11px; color: var(--text3); letter-spacing: 0.1em; text-transform: uppercase; font-family: var(--font-mono); }
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div class="loading-screen" id="loadingScreen">
+  <div class="loading-logo">SSP36</div>
+  <div class="loading-bar"><div class="loading-progress"></div></div>
+  <div class="loading-text">Carregando sistema...</div>
+</div>
+
+<!-- OVERLAY MOBILE -->
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- APP SHELL -->
+<div class="app">
+
+  <!-- ══ HEADER ══ -->
+  <header class="header">
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="btn-icon menu-toggle" id="menuToggle" onclick="toggleSidebar()" title="Menu" aria-label="Abrir menu">☰</button>
+      <a class="header-logo" href="#" onclick="navigate('home')">
+        <div class="logo-mark">S36</div>
+        <div class="logo-text">
+          <span class="logo-title">SSP36</span>
+          <span class="logo-sub">Gestão à Vista</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="header-center">
+      <div class="page-breadcrumb">
+        <span>SSP36</span>
+        <span class="breadcrumb-sep">›</span>
+        <span class="breadcrumb-current" id="breadcrumbCurrent">Início</span>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div class="conn-pill" id="connPill">
+        <div class="conn-dot" id="connDot"></div>
+        <span id="connLabel">Desconectado</span>
+      </div>
+      <button class="btn-icon" onclick="navigate('settings')" title="Configurações">⚙</button>
+    </div>
+  </header>
+
+  <!-- ══ SIDEBAR ══ -->
+  <nav class="sidebar" id="sidebar">
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Menu Principal</div>
+      <div class="nav-item active" data-page="home" onclick="navigate('home')">
+        <span class="nav-icon">🏠</span> Início
+      </div>
+      <div class="nav-item" data-page="dashboard" onclick="navigate('dashboard')">
+        <span class="nav-icon">📦</span> Dashboard Rotas
+        <span class="nav-badge amber" id="badgeRoutes">—</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Em breve</div>
+      <div class="nav-item" style="opacity:0.5;cursor:default">
+        <span class="nav-icon">👥</span> Equipes
+        <span class="nav-badge">em breve</span>
+      </div>
+      <div class="nav-item" style="opacity:0.5;cursor:default">
+        <span class="nav-icon">📊</span> Relatórios
+        <span class="nav-badge">em breve</span>
+      </div>
+      <div class="nav-item" style="opacity:0.5;cursor:default">
+        <span class="nav-icon">💬</span> Comunicados
+        <span class="nav-badge">em breve</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section" style="flex:1"></div>
+
+    <div class="sidebar-footer">
+      <button class="install-btn hidden" id="installBtn" onclick="installPWA()">
+        📲 Instalar no celular
+      </button>
+      <div class="version-info">v1.0.0 · SSP36 · Mercado Envios</div>
+    </div>
+  </nav>
+
+  <!-- ══ MAIN ══ -->
+  <main class="main" id="mainContent">
+
+    <!-- HOME -->
+    <div class="module-frame active" id="frame-home">
+      <div class="home-view">
+
+        <div class="home-greeting">
+          <div class="greeting-time" id="greetingTime">—</div>
+          <div class="greeting-title">Olá, <strong>Operador</strong>. Bem-vindo ao painel.</div>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="stats-row" id="statsRow">
+          <div class="stat-card">
+            <div class="stat-label">Rotas ativas</div>
+            <div class="stat-value" id="sh-rotas">—</div>
+            <div class="stat-trend" id="sh-rotas-sub">Aguardando dados</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">DS do dia</div>
+            <div class="stat-value" id="sh-ds">—<span>%</span></div>
+            <div class="stat-trend" id="sh-ds-sub">Bem-sucedidos</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Pendentes</div>
+            <div class="stat-value" id="sh-pend" style="color:var(--amber)">—</div>
+            <div class="stat-trend">aguardando entrega</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Alertas</div>
+            <div class="stat-value" id="sh-alerts" style="color:var(--red)">—</div>
+            <div class="stat-trend">rotas com problema</div>
+          </div>
+        </div>
+
+        <!-- Modules Grid -->
+        <div class="section-title">Módulos do sistema</div>
+        <div class="modules-grid">
+
+          <div class="module-card" onclick="navigate('dashboard')" style="--card-accent:var(--accent);--icon-bg:var(--accent-bg)">
+            <div class="module-card-icon">📦</div>
+            <div class="module-card-name">Dashboard de Rotas</div>
+            <div class="module-card-desc">Monitoramento em tempo real das rotas SSP36. Importação, alertas e sincronização Firebase.</div>
+            <div class="module-card-status">
+              <div class="status-dot" style="background:var(--green)"></div>
+              <span style="color:var(--green)">Disponível</span>
+            </div>
+          </div>
+
+          <div class="module-card" style="--card-accent:var(--purple);--icon-bg:var(--purple-bg);opacity:0.6;cursor:not-allowed">
+            <div class="module-card-icon">👥</div>
+            <div class="module-card-name">Gestão de Equipes</div>
+            <div class="module-card-desc">Cadastro de motoristas, escalas, histórico de performance e indicadores individuais.</div>
+            <div class="module-card-status">
+              <div class="status-dot" style="background:var(--text3)"></div>
+              <span style="color:var(--text3)">Em desenvolvimento</span>
+            </div>
+          </div>
+
+          <div class="module-card" style="--card-accent:var(--amber);--icon-bg:var(--amber-bg);opacity:0.6;cursor:not-allowed">
+            <div class="module-card-icon">📊</div>
+            <div class="module-card-name">Relatórios</div>
+            <div class="module-card-desc">Histórico por período, exportação PDF/Excel, comparativos de DS e falhas por motorista.</div>
+            <div class="module-card-status">
+              <div class="status-dot" style="background:var(--text3)"></div>
+              <span style="color:var(--text3)">Em desenvolvimento</span>
+            </div>
+          </div>
+
+          <div class="module-card" style="--card-accent:var(--green);--icon-bg:var(--green-bg);opacity:0.6;cursor:not-allowed">
+            <div class="module-card-icon">💬</div>
+            <div class="module-card-name">Comunicados</div>
+            <div class="module-card-desc">Avisos internos, passagem de turno e notificações para a equipe operacional.</div>
+            <div class="module-card-status">
+              <div class="status-dot" style="background:var(--text3)"></div>
+              <span style="color:var(--text3)">Em desenvolvimento</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Activity -->
+        <div class="activity-section">
+          <div class="section-title">Atividade recente</div>
+          <div class="activity-list" id="activityList">
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--text3)"></div>
+              <div class="activity-text" style="color:var(--text3)">Nenhuma atividade ainda. Abra o Dashboard e importe os dados.</div>
+              <div class="activity-time"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- DASHBOARD MODULE (iframe) -->
+    <div class="module-frame" id="frame-dashboard">
+      <iframe
+        class="module-iframe"
+        id="iframe-dashboard"
+        src=""
+        title="Dashboard SSP36"
+        allow="clipboard-read; clipboard-write"
+      ></iframe>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="module-frame" id="frame-settings">
+      <div class="home-view">
+        <div style="max-width:480px">
+          <div class="section-title" style="margin-bottom:16px">Configurações do sistema</div>
+
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin-bottom:12px">
+            <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px">Sobre o app</div>
+            <div style="font-size:12px;color:var(--text3);line-height:1.6">
+              SSP36 · Gestão à Vista — v1.0.0<br>
+              Progressive Web App · Funciona offline<br>
+              Desenvolvido por <strong style="color:var(--text2)">Michael Douglas</strong>
+            </div>
+          </div>
+
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin-bottom:12px">
+            <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:10px">Instalar como app</div>
+            <div style="font-size:12px;color:var(--text3);line-height:1.6;margin-bottom:10px">
+              Instale o app na tela inicial do celular para acesso rápido, sem precisar abrir o navegador.
+            </div>
+            <button class="install-btn" id="installBtnSettings" onclick="installPWA()" style="width:100%;justify-content:center">
+              📲 Instalar no dispositivo
+            </button>
+          </div>
+
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px">
+            <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:10px">Firebase</div>
+            <div style="font-size:12px;color:var(--text3);line-height:1.6">
+              A conexão com o Firebase é configurada dentro do módulo Dashboard de Rotas.<br><br>
+              Status: <span id="settingsConnStatus" style="color:var(--text3)">verificando...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- TOASTER -->
+<div class="toaster" id="toaster"></div>
+
+<script>
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+const state = {
+  currentPage: 'home',
+  dashboardLoaded: false,
+  deferredInstall: null,
+  connected: false,
+  activity: JSON.parse(localStorage.getItem('ssp36_activity') || '[]'),
+};
+
+// ═══════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════
+const PAGE_TITLES = {
+  home: 'Início',
+  dashboard: 'Dashboard de Rotas',
+  settings: 'Configurações',
+};
+
+function navigate(page) {
+  if (state.currentPage === page) { closeSidebar(); return; }
+
+  // Hide all frames
+  document.querySelectorAll('.module-frame').forEach(f => f.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+  // Show target frame
+  const frame = document.getElementById(`frame-${page}`);
+  if (frame) frame.classList.add('active');
+
+  // Mark nav item active
+  const navItem = document.querySelector(`[data-page="${page}"]`);
+  if (navItem) navItem.classList.add('active');
+
+  // Update breadcrumb
+  document.getElementById('breadcrumbCurrent').textContent = PAGE_TITLES[page] || page;
+
+  state.currentPage = page;
+  closeSidebar();
+
+  // Lazy-load dashboard iframe
+  if (page === 'dashboard' && !state.dashboardLoaded) {
+    const iframe = document.getElementById('iframe-dashboard');
+    iframe.src = 'dashboard.html';
+    state.dashboardLoaded = true;
+
+    // Listen for messages from iframe (data sync)
+    window.addEventListener('message', handleIframeMessage);
+  }
+
+  // Settings connection status
+  if (page === 'settings') {
+    const el = document.getElementById('settingsConnStatus');
+    if (el) el.textContent = state.connected ? '✅ Conectado ao Firebase' : '⚠ Não conectado';
+  }
+}
+
+function handleIframeMessage(event) {
+  if (!event.data) return;
+  const { type, payload } = event.data;
+  if (type === 'FIREBASE_CONNECTED') {
+    state.connected = true;
+    setConnStatus('online', 'Firebase online');
+    addActivity('🔥 Firebase conectado com sucesso', 'green');
+    toast('Firebase sincronizado!', 'success');
+  }
+  if (type === 'DATA_IMPORTED') {
+    const { count, ds, alerts, pending } = payload || {};
+    updateHomeStats(count, ds, alerts, pending);
+    addActivity(`📦 ${count} motoristas importados · DS ${ds}%`, 'blue');
+    document.getElementById('badgeRoutes').textContent = count || '—';
+    toast(`${count} rotas carregadas · DS ${ds}%`, 'success');
+  }
+  if (type === 'FIREBASE_ERROR') {
+    state.connected = false;
+    setConnStatus('offline', 'Sem conexão');
+    toast('Erro na conexão Firebase', 'error');
+  }
+}
+
+// ═══════════════════════════════════════
+// SIDEBAR
+// ═══════════════════════════════════════
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('overlay');
+  sidebar.classList.toggle('open');
+  overlay.classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
+
+// ═══════════════════════════════════════
+// CONNECTION STATUS
+// ═══════════════════════════════════════
+function setConnStatus(state, label) {
+  const dot = document.getElementById('connDot');
+  const lbl = document.getElementById('connLabel');
+  dot.className = 'conn-dot ' + state;
+  lbl.textContent = label;
+}
+
+// ═══════════════════════════════════════
+// HOME STATS
+// ═══════════════════════════════════════
+function updateHomeStats(rotas, ds, alerts, pending) {
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  set('sh-rotas', rotas || '—');
+  set('sh-ds', ds != null ? ds : '—');
+  set('sh-pend', pending != null ? pending.toLocaleString('pt-BR') : '—');
+  set('sh-alerts', alerts != null ? alerts : '—');
+}
+
+// ═══════════════════════════════════════
+// ACTIVITY LOG
+// ═══════════════════════════════════════
+const ACTIVITY_COLORS = {
+  green: 'var(--green)',
+  blue: 'var(--accent)',
+  amber: 'var(--amber)',
+  red: 'var(--red)',
+};
+
+function addActivity(text, color = 'blue') {
+  const now = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  state.activity.unshift({ text, color, time: now });
+  if (state.activity.length > 20) state.activity.pop();
+  localStorage.setItem('ssp36_activity', JSON.stringify(state.activity));
+  renderActivity();
+}
+
+function renderActivity() {
+  const list = document.getElementById('activityList');
+  if (!state.activity.length) {
+    list.innerHTML = `<div class="activity-item"><div class="activity-dot" style="background:var(--text3)"></div><div class="activity-text" style="color:var(--text3)">Nenhuma atividade ainda.</div></div>`;
+    return;
+  }
+  list.innerHTML = state.activity.slice(0, 8).map(a => `
+    <div class="activity-item">
+      <div class="activity-dot" style="background:${ACTIVITY_COLORS[a.color] || 'var(--accent)'}"></div>
+      <div class="activity-text">${a.text}</div>
+      <div class="activity-time">${a.time}</div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════
+function toast(msg, type = '') {
+  const toaster = document.getElementById('toaster');
+  const el = document.createElement('div');
+  const icons = { success: '✓', error: '✕', '': 'ℹ' };
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${icons[type] || 'ℹ'}</span><span>${msg}</span>`;
+  toaster.appendChild(el);
+  setTimeout(() => {
+    el.style.animation = 'slideOut 0.3s ease forwards';
+    setTimeout(() => el.remove(), 300);
+  }, 3500);
+}
+
+// ═══════════════════════════════════════
+// GREETING TIME
+// ═══════════════════════════════════════
+function updateGreeting() {
+  const now = new Date();
+  const h = now.getHours();
+  const period = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  const timeStr = now.toLocaleString('pt-BR', {
+    weekday: 'long', day: '2-digit', month: 'long',
+    hour: '2-digit', minute: '2-digit',
+  });
+  const el = document.getElementById('greetingTime');
+  if (el) el.textContent = `${period} · ${timeStr}`;
+}
+
+// ═══════════════════════════════════════
+// PWA INSTALL
+// ═══════════════════════════════════════
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  state.deferredInstall = e;
+  ['installBtn', 'installBtnSettings'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('hidden');
+  });
+});
+
+function installPWA() {
+  if (!state.deferredInstall) {
+    toast('Para instalar: no Chrome, toque no menu (⋮) e selecione "Instalar app"', '');
+    return;
+  }
+  state.deferredInstall.prompt();
+  state.deferredInstall.userChoice.then(choice => {
+    if (choice.outcome === 'accepted') {
+      toast('App instalado com sucesso! 🎉', 'success');
+      addActivity('📲 App instalado no dispositivo', 'green');
+    }
+    state.deferredInstall = null;
+  });
+}
+
+window.addEventListener('appinstalled', () => {
+  toast('App instalado!', 'success');
+});
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+function init() {
+  updateGreeting();
+  setInterval(updateGreeting, 60000);
+  renderActivity();
+
+  // Hide loading screen
+  setTimeout(() => {
+    const ls = document.getElementById('loadingScreen');
+    ls.classList.add('hidden');
+    setTimeout(() => ls.remove(), 400);
+  }, 1400);
+
+  // Check if previously had connection
+  const savedConfig = localStorage.getItem('ssp36_fbconfig');
+  if (savedConfig) {
+    setConnStatus('syncing', 'Reconectando...');
+  }
+}
+
+// Register Service Worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js')
+    .then(reg => console.log('SW: registrado', reg.scope))
+    .catch(err => console.warn('SW: falha ao registrar', err));
+}
+
+init();
+</script>
+</body>
+</html>
